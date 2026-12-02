@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 CERT="${DIKTATOR_CERT:-Pichi Local Dev}"
 APP="build/Diktator.app"
 BIN="$APP/Contents/MacOS/Diktator"
+ARCH="${DIKTATOR_ARCH:-$(uname -m)}"
 
 if [ ! -f vendor/whisper/lib/libwhisper.a ]; then
   echo "Nedostaje whisper.cpp — pripremam ga (jednokratno, traje par minuta)…"
@@ -19,7 +20,7 @@ FILES=($(find src -name '*.swift' | sort))
 
 echo "Kompajliram ${#FILES[@]} Swift fajlova…"
 swiftc -O -swift-version 5 -parse-as-library \
-  -target arm64-apple-macos13.0 \
+  -target "$ARCH-apple-macos13.0" \
   -I vendor/whisper/include \
   -import-objc-header src/Diktator-Bridging-Header.h \
   -o "$BIN" \

@@ -5,6 +5,7 @@ struct PogledIstorija: View {
     @EnvironmentObject var app: AppStanje
     @State private var pretraga = ""
     @State private var potvrdiBrisanje = false
+    @State private var zahtevIspravke: ZahtevIspravke?
 
     private var filtrirano: [Zapis] {
         let upit = pretraga.trimmingCharacters(in: .whitespaces)
@@ -50,6 +51,10 @@ struct PogledIstorija: View {
             Button("Otkaži", role: .cancel) {}
         } message: {
             Text("Ova radnja se ne može poništiti.")
+        }
+        .sheet(item: $zahtevIspravke) { zahtev in
+            PogledIspravke(zahtev: zahtev)
+                .environmentObject(app)
         }
     }
 
@@ -187,6 +192,7 @@ struct PogledIstorija: View {
                 .frame(width: 64, alignment: .leading)
 
             Menu {
+                Button("Ispravi…") { otvoriIspravku(zapis) }
                 Button("Kopiraj") { app.kopiraj(zapis.tekst) }
                 Button("Zalepi u aktivnu aplikaciju") {
                     app.kopiraj(zapis.tekst)
@@ -210,9 +216,18 @@ struct PogledIstorija: View {
         .padding(.vertical, 9)
         .contentShape(Rectangle())
         .contextMenu {
+            Button("Ispravi…") { otvoriIspravku(zapis) }
             Button("Kopiraj") { app.kopiraj(zapis.tekst) }
             Button("Obriši", role: .destructive) { app.obrisi(zapis) }
         }
+    }
+
+    private func otvoriIspravku(_ zapis: Zapis) {
+        zahtevIspravke = ZahtevIspravke(
+            original: zapis.tekst,
+            zapisID: zapis.id,
+            menjaPoslednji: false
+        )
     }
 
     private var prazno: some View {

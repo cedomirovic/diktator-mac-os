@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PogledPregled: View {
     @EnvironmentObject var app: AppStanje
+    @State private var zahtevIspravke: ZahtevIspravke?
 
     var body: some View {
         ScrollView {
@@ -34,6 +35,10 @@ struct PogledPregled: View {
             .padding(.horizontal, 24)
             .padding(.top, 20)
             .padding(.bottom, 24)
+        }
+        .sheet(item: $zahtevIspravke) { zahtev in
+            PogledIspravke(zahtev: zahtev)
+                .environmentObject(app)
         }
     }
 
@@ -295,6 +300,19 @@ struct PogledPregled: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 8) {
+                Button {
+                    zahtevIspravke = ZahtevIspravke(
+                        original: app.poslednjiTekst,
+                        zapisID: app.poslednjiZapisID,
+                        menjaPoslednji: true
+                    )
+                } label: {
+                    Label("Ispravi", systemImage: "pencil")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help("Ispravi tekst i zapamti nove pojmove u rečniku")
+
                 Button {
                     app.kopiraj(app.poslednjiTekst)
                 } label: {

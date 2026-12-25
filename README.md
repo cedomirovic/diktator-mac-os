@@ -34,6 +34,9 @@ lakši modeli se preuzimaju direktno iz aplikacije.
 - **Srpski i engleski** — jezik se prepoznaje automatski; srpski izlaz ide u
   latinicu.
 - **Rečnik** — imena i pojmovi koje model pogrešno piše.
+- **Ispravka i učenje rečnika** — posle diktata ispravi tekst u „Poslednjem
+  prepisu“ ili Istoriji; ispravljeni i novi pojmovi se predlažu za rečnik i
+  pamte za sledeće diktate.
 - **Najduži snimak 5 minuta** — snimanje se samo završi na pet minuta i tekst se
   prepiše; tako memorija ne raste neograničeno pri dugom držanju prečice.
 - **Istorija** — zadnjih 200 prepisa, pretraga i kopiranje.
@@ -197,6 +200,25 @@ Provereno na snimku od 11,6 s (Turbo): bez rečnika model napiše „Swift UII�
 „Tamara Pandža“. Isti snimak sa 100 najčešćih srpskih reči u promptu daje iste
 greške i izgubi velika slova — zato najčešće reči nisu korisna baza.
 
+## Ispravka teksta i učenje rečnika
+
+Ako je Whisper nešto pogrešno prepoznao, ne moraš da brišeš i ponovo diktiraš:
+
+1. U kartici **Poslednji prepis** klikni **Ispravi** (ili u **Istoriji**
+   izaberi **Ispravi…** iz menija zapisa).
+2. Ispravi tekst u polju i klikni **Sačuvaj** — ispravka se upisuje u
+   istoriju (i u prikaz poslednjeg prepisa ako je taj zapis).
+3. Aplikacija poredi stari i novi tekst i **unapred predlaže** ispravljene i
+   nove pojmove za rečnik (npr. „Visperu“ → „Whisperu“, „visper.cpp“ →
+   „whisper.cpp“). Klikom možeš ukloniti predlog, dodati ime iz teksta ili
+   ručno upisati pojam. Pojmovi koji su već u rečniku se preskaču.
+4. Kad sačuvaš, pojmovi idu u `recnik.txt` pa ih Whisper dobija kao nagoveštaj
+   u sledećim diktatima.
+
+Sve ostaje lokalno, u istoriji i rečniku na ovom Macu.
+
+![Ispravka teksta i predlozi za rečnik](docs/ispravka.png)
+
 ## Formatiranje teksta
 
 Formatiranje je uključeno po defaultu i radi lokalno, bez mreže:
@@ -359,9 +381,11 @@ open app/build/Diktator.app
 Whisper je **statički** ugrađen (Metal + BLAS), pa aplikacija ne zavisi od
 Homebrew-a na ciljnom Macu. Skrivene razvojne opcije: `--slika` (nacrta tabove
 u PNG), `--test-whisper` (prepiše `/tmp/sr.wav` kroz isti kod), `--dozvole`
-(ispiše stvarne macOS dozvole) i `--prijava` (uključi pokretanje pri prijavi).
-Za proveru ažuriranja bez objave: `DIKTATOR_AZURIRANJE_API` menja GitHub
-adresu, a `DIKTATOR_SLIKA_AZURIRANJE=1` ubacuje lažno izdanje u `--slika`.
+(ispiše stvarne macOS dozvole), `--test-formatiranje`, `--test-ispravka`
+(provere formatiranja i predloga za rečnik) i `--prijava` (uključi pokretanje
+pri prijavi). Za proveru ažuriranja bez objave: `DIKTATOR_AZURIRANJE_API` menja
+GitHub adresu, `DIKTATOR_SLIKA_AZURIRANJE=1` ubacuje lažno izdanje u `--slika`,
+a `DIKTATOR_SLIKA_ISPRAVKA=1` crta i dijalog ispravke.
 
 ## Stariji CLI
 

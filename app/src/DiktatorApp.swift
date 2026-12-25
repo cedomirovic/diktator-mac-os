@@ -46,6 +46,13 @@ struct DiktatorMain {
             exit(uspeh ? 0 : 1)
         }
 
+        // Razvojna pomoć: proveri predloge za rečnik u ispravci bez prozora.
+        if CommandLine.arguments.contains("--test-ispravka") {
+            app.setActivationPolicy(.prohibited)
+            let uspeh = Ispravka.samoprovera()
+            exit(uspeh ? 0 : 1)
+        }
+
         // Razvojna pomoć: proveri GitHub i ispiši „šta je novo“ bez prozora.
         if CommandLine.arguments.contains("--test-obavestenje") {
             app.setActivationPolicy(.accessory)
@@ -216,20 +223,20 @@ struct DiktatorMain {
         // Razvojna provera: nacrtaj traku i karticu ažuriranja bez mreže.
         if ProcessInfo.processInfo.environment["DIKTATOR_SLIKA_AZURIRANJE"] != nil {
             stanje.azuriranje = Izdanje(
-                tag_name: "v1.2.0",
-                name: "Diktator 1.2.0",
+                tag_name: "v1.3.0",
+                name: "Diktator 1.3.0",
                 body: """
-                ## Formatiranje teksta
+                ## Ispravka teksta i učenje rečnika
 
-                - Dugačak diktat se deli u pasuse od dve do tri rečenice.
-                - Izgovoreno nabrajanje (prvo, drugo, treće…) ide u nove redove.
-                - Formatiranje radi lokalno i može da se isključi u Podešavanjima.
+                - Novi dijalog „Ispravi“ u Pregledu i Istoriji dozvoljava ručnu ispravku prepisa.
+                - Ispravljeni i novi pojmovi se predlažu za rečnik i pamte za sledeće diktate.
+                - Imena i pojmove iz teksta možeš dodati jednim klikom ili ručno.
                 """,
-                html_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/tag/v1.2.0")!,
+                html_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/tag/v1.3.0")!,
                 assets: [
                     Izdanje.Fajl(
-                        name: "Diktator-1.2.0-macOS-arm64.zip",
-                        browser_download_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/download/v1.2.0/Diktator-1.2.0-macOS-arm64.zip")!
+                        name: "Diktator-1.3.0-macOS-arm64.zip",
+                        browser_download_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/download/v1.3.0/Diktator-1.3.0-macOS-arm64.zip")!
                     )
                 ]
             )
@@ -259,6 +266,43 @@ struct DiktatorMain {
             print(putanja)
         }
         prozor.orderOut(nil)
+
+        // Razvojna provera: nacrtaj dijalog ispravke sa izmenjenim tekstom.
+        if ProcessInfo.processInfo.environment["DIKTATOR_SLIKA_ISPRAVKA"] != nil {
+            let original = "Poslao sam poruku Visperu i Marku u Beogradu. Instalirao sam visper.cpp i otvorio Swift UII projekat."
+            let izmenjeni = "Poslao sam poruku Whisperu i Marku u Beogradu. Instalirao sam whisper.cpp i otvorio SwiftUI projekat."
+            // Za sliku izbaci iz recnika pojmove iz primera da bi se videla
+            // i predlozena ispravka tehnickih naziva.
+            stanje.recnik = "Nemanja Čedomirović, Tamara Pandža, Diktator, GitHub, Novi Sad"
+            let zahtev = ZahtevIspravke(original: original, zapisID: nil, menjaPoslednji: false)
+            let dijalog = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 720, height: 620),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            dijalog.title = "Ispravi tekst"
+            dijalog.contentView = NSHostingView(
+                rootView: PogledIspravke(zahtev: zahtev, pocetniTekst: izmenjeni)
+                    .environmentObject(stanje)
+            )
+            dijalog.setFrameOrigin(NSPoint(x: 120, y: 120))
+            NSApp.activate(ignoringOtherApps: true)
+            dijalog.makeKeyAndOrderFront(nil)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.8))
+            if let pogled = dijalog.contentView {
+                pogled.layoutSubtreeIfNeeded()
+                if let rep = pogled.bitmapImageRepForCachingDisplay(in: pogled.bounds) {
+                    pogled.cacheDisplay(in: pogled.bounds, to: rep)
+                    if let png = rep.representation(using: .png, properties: [:]) {
+                        let putanja = "/tmp/diktator-ispravka.png"
+                        try? png.write(to: URL(fileURLWithPath: putanja))
+                        print(putanja)
+                    }
+                }
+            }
+            dijalog.orderOut(nil)
+        }
     }
 
     /// Pomoćna opcija za razvoj: proveri GitHub i ispiši stavke koje bi

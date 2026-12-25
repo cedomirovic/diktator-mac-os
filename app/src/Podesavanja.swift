@@ -141,4 +141,38 @@ enum Recnik {
     static func duzinaPrompta(_ tekst: String) -> Int {
         kaoPrompt(tekst).count
     }
+
+    /// Dodaje pojmove u recnik, preskace duplikate (bez obzira na velika i
+    /// mala slova) i cuva postojeci nacin pisanja: ako je recnik u redovima,
+    /// novi pojmovi idu u nove redove, a inace u isti red odvojeni zapetom.
+    /// Vraca novi sadrzaj recnika i listu stvarno dodatih pojmova.
+    static func dodaj(_ tekst: String, pojmovi noviPojmovi: [String]) -> (tekst: String, dodati: [String]) {
+        let postojeci = pojmovi(tekst)
+        var kljucevi = Set(postojeci.map { $0.lowercased() })
+        var dodati: [String] = []
+
+        for pojam in noviPojmovi {
+            let ociscen = pojam
+                .replacingOccurrences(of: "\n", with: " ")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !ociscen.isEmpty else { continue }
+            let kljuc = ociscen.lowercased()
+            guard !kljucevi.contains(kljuc) else { continue }
+            kljucevi.insert(kljuc)
+            dodati.append(ociscen)
+        }
+
+        guard !dodati.isEmpty else { return (tekst, []) }
+
+        let osnova = tekst.trimmingCharacters(in: .whitespacesAndNewlines)
+        let uRedovima = tekst.contains("\n")
+        let odvajac = uRedovima ? "\n" : ", "
+        if osnova.isEmpty {
+            return (dodati.joined(separator: ", "), dodati)
+        }
+        if osnova.hasSuffix(",") || osnova.hasSuffix(";") {
+            return (osnova + " " + dodati.joined(separator: ", "), dodati)
+        }
+        return (osnova + odvajac + dodati.joined(separator: odvajac), dodati)
+    }
 }

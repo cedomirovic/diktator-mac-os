@@ -21,6 +21,9 @@ final class AppStanje: NSObject, ObservableObject {
     @Published var prijavaUkljucena = false
     @Published var prijavaZahtevaOdobrenje = false
     @Published var poslednjiTekst = ""
+    /// Zapis u istoriji koji odgovara `poslednjiTekst` (nil ako istorija
+    /// nije upisana ili je zapis obrisan).
+    @Published var poslednjiZapisID: UUID?
     @Published var greska: String?
     @Published var info: String?
     @Published var izabranTab = 0
@@ -798,9 +801,12 @@ final class AppStanje: NSObject, ObservableObject {
 
     private func dovrsi(_ tekst: String, trajanje: Double, jezik: String, napomena: String?) {
         poslednjiTekst = tekst
+        poslednjiZapisID = nil
         stanje = .mirno
         if podesavanja.cuvajIstoriju {
-            istorija.insert(Zapis(tekst: tekst, trajanje: trajanje, jezik: jezik), at: 0)
+            let zapis = Zapis(tekst: tekst, trajanje: trajanje, jezik: jezik)
+            poslednjiZapisID = zapis.id
+            istorija.insert(zapis, at: 0)
             if istorija.count > 200 { istorija = Array(istorija.prefix(200)) }
             IstorijaSkladiste.sacuvaj(istorija)
         }
@@ -889,13 +895,72 @@ final class AppStanje: NSObject, ObservableObject {
 
     func obrisi(_ zapis: Zapis) {
         istorija.removeAll { $0.id == zapis.id }
+        if poslednjiZapisID == zapis.id {
+            poslednjiZapisID = nil
+        }
         IstorijaSkladiste.sacuvaj(istorija)
     }
 
     func obrisiIstoriju() {
         istorija.removeAll()
+        poslednjiZapisID = nil
         IstorijaSkladiste.sacuvaj(istorija)
         postaviInfo("Istorija je obrisana.")
+    }
+
+    /// Cuva rucnu ispravku prepisa i (opciono) nove pojmove u recniku.
+    /// Vraca broj pojmova koji su stvarno dodati u recnik.
+    @discardableResult
+    func sacuvajIspravku(
+        _ noviTekst: String,
+        zapisID: UUID?,
+        menjaPoslednji: Bool,
+        pojmovi: [String]
+    ) -> Int {
+        let ociscen = noviTekst.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !ociscen.isEmpty else { return 0 }
+
+        var izmenjenTekst = false
+
+        if menjaPoslednji || (zapisID != nil && poslednjiZapisID == zapisID) {
+            if poslednjiTekst != ociscen {
+                poslednjiTekst = ociscen
+                izmenjenTekst = true
+            }
+        }
+
+        if let zapisID, let indeks = istorija.firstIndex(where: { $0.id == zapisID }) {
+            if istorija[indeks].tekst != ociscen {
+                istorija[indeks].tekst = ociscen
+                IstorijaSkladiste.sacuvaj(istorija)
+                izmenjenTekst = true
+            }
+        }
+
+        let (noviRecnik, dodati) = Recnik.dodaj(recnik, pojmovi: pojmovi)
+        if !dodati.isEmpty {
+            recnik = noviRecnik
+            Recnik.sacuvaj(recnik)
+        }
+
+        var delovi: [String] = []
+        if izmenjenTekst {
+            delovi.append("Ispravka je sačuvana")
+        }
+        if !dodati.isEmpty {
+            if dodati.count <= 3 {
+                delovi.append("u rečnik: \(dodati.joined(separator: ", "))")
+            } else {
+                delovi.append("u rečnik dodato \(dodati.count) pojmova")
+            }
+        }
+
+        if delovi.isEmpty {
+            postaviInfo("Nema izmena za čuvanje.")
+        } else {
+            postaviInfo(delovi.joined(separator: " · ") + ".")
+        }
+        return dodati.count
     }
 
     func obrisiStatistiku() {

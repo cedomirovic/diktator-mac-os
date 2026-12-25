@@ -663,9 +663,49 @@ današnje ime aplikacije.)*
   `--dozvole`. Verzija je `1.1.0` (build 20), `package.json` `1.1.0`;
   aplikacija je instalirana u `/Applications/Diktator.app` (stara u `.bak`).
   Release još nije objavljen — čeka se proba uživo.
-- Sledeći korak: probati formatiranje na živom diktatu (dug pasus i
-  nabrajanje), probni diktat sa stvarnim Gemini API ključem (ili drugim
-  izabranim servisom), fizički probati `Fn + Space` i desni modifikator na
-  tastaturi koja ga ima, po potrebi brisanje modela koje korisnik ne želi
-  (Tiny/Base/Small, ~713 MB) i eventualni prelazak `diktator` repoa na ovu
-  aplikaciju.
+- **25.12.2026. (ispravka teksta i učenje rečnika)** — dodat je dijalog za
+  ručnu ispravku prepisa i pamćenje ispravljenih pojmova u rečnik, po uzoru na
+  iOS „Dodaj u rečnik“. Odluke:
+  - novi `Ispravka.swift` čuva tokenizer sa tačkom, plusom, crtom i donjom
+    crtom (`whisper.cpp`, `Node.js`, `C++`, `e-mail`); `Ispravka.predlozi`
+    prvo predlaže promene (nove reči, drugačije veliko slovo i drugačiji
+    dijakritik), pa imena i pojmove sa velikim slovom iz teksta kao na iOS-u
+    (preporučeni samo van početka rečenice); česte srpske i engleske
+    funkcijske reči se preskaču, pojmovi koji su već u rečniku se ne
+    prikazuju, a lista je ograničena na 40 predloga;
+  - `Recnik.dodaj` dodaje pojmove bez duplikata (bez obzira na velika i mala
+    slova), čuva postojeći oblik zapisa (zarez ili novi red) i vraća listu
+    stvarno dodatih pojmova;
+  - `PogledIspravke.swift` je sheet 720×620: `TextEditor` sa tekstom, čipovi
+    za predloge (ispravke iz izmene se same unapred označe čim se pojave, a
+    korisnik može da ih isključi; imena iz teksta se dodaju klikom), ručni
+    unos pojmova odvojenih zarezom ili novim redom, „Otkaži“ i „Sačuvaj“
+    (onemogućen za prazan tekst); `ZahtevIspravke` bira zapis i da li menja
+    „Poslednji prepis“;
+  - dugme **Ispravi** je u kartici „Poslednji prepis“ u Pregledu, a u Istoriji
+    su stavke **Ispravi…** u meniju zapisa i u kontekstnom meniju;
+  - `AppStanje.poslednjiZapisID` prati zapis u istoriji koji odgovara
+    poslednjem tekstu (briše se sa zapisom ili celom istorijom);
+    `AppStanje.sacuvajIspravku` upisuje izmenjeni tekst u poslednji tekst
+    i/ili istoriju, čuva pojmove preko `Recnik.dodaj` i `Recnik.sacuvaj` i
+    prikazuje poruku šta je sačuvano, odnosno koji su pojmovi dodati u rečnik;
+  - dodat je `--test-ispravka` (20 provera čistih funkcija) i razvojna
+    provera `DIKTATOR_SLIKA_ISPRAVKA=1` koja kroz `--slika` crta dijalog sa
+    izmenjenim tekstom u `/tmp/diktator-ispravka.png`; lažno izdanje za
+    `--slika` je sada `1.3.0` („Ispravka teksta i učenje rečnika“);
+  - README, Pomoć (novo pitanje o ispravci i rečniku) i `docs/*.png` su
+    ažurirani; dodat je i snimak `docs/ispravka.png`.
+  Provereno: `node --check diktator.js lib/*.js`, `node diktator.js --help`,
+  `npm test` (11/11), `bash app/build.sh` (10 postojećih upozorenja),
+  `--test-ispravka` (20/20), `--test-formatiranje` (22/22), `--dozvole`,
+  `--slika` sa oba hook-a (svih pet tabova i dijalog ispravke). Verzija je
+  `1.2.0` (build 21), `package.json` `1.2.0`; aplikacija je instalirana u
+  `/Applications/Diktator.app` (stara u `.bak`). Release još nije objavljen —
+  čeka se proba uživo.
+- Sledeći korak: probati ispravku uživo (izmena u „Poslednjem prepisu“ i u
+  Istoriji, dodavanje predloženih i ručnih pojmova, upis u `recnik.txt`),
+  probati formatiranje na živom diktatu (dug pasus i nabrajanje), probni
+  diktat sa stvarnim Gemini API ključem (ili drugim izabranim servisom),
+  fizički probati `Fn + Space` i desni modifikator na tastaturi koja ga ima,
+  po potrebi brisanje modela koje korisnik ne želi (Tiny/Base/Small, ~713 MB)
+  i eventualni prelazak `diktator` repoa na ovu aplikaciju.

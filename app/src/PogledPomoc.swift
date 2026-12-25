@@ -29,6 +29,10 @@ struct PogledPomoc: View {
                 "Da. Formatiranje teksta je uključeno po defaultu: dugačak diktat se deli u pasuse od dve do tri rečenice, a izgovoreno nabrajanje (prvo, drugo, treće…) stavlja se u nove redove. Radi lokalno i ne menja reči; možeš ga isključiti u Podešavanjima → Formatiranje teksta."
             ),
             (
+                "Kako da ispravim tekst i naučim rečnik?",
+                "Kada je diktat gotov, klikni „Ispravi“ u kartici „Poslednji prepis“ ili izaberi „Ispravi…“ u Istoriji. Izmeni ono što je pogrešno prepoznato i klikni „Sačuvaj“ — ispravljeni i novi pojmovi su unapred predloženi za rečnik, a možeš dodati i imena iz teksta ili ručno upisati pojam. Sledeći diktat tada lakše pogađa te pojmove."
+            ),
+            (
                 "Šta ako se tekst ne zalepi sam?",
                 "Dozvoli „Pristupačnost“ u Podešavanjima → Dozvole. Diktator tada šalje Cmd+V u aplikaciju u kojoj pišeš. Bez te dozvole tekst i dalje završi u klipbordu, pa ga zalepi ručno."
             ),

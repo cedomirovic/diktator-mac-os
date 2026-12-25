@@ -662,7 +662,8 @@ današnje ime aplikacije.)*
   `npm test` (11/11), `bash app/build.sh`, `--test-formatiranje` (22/22),
   `--dozvole`. Verzija je `1.1.0` (build 20), `package.json` `1.1.0`;
   aplikacija je instalirana u `/Applications/Diktator.app` (stara u `.bak`).
-  Release još nije objavljen — čeka se proba uživo.
+  Korisnik je potvrdio uživo da formatiranje radi; objavljeno u izdanju
+  `v1.2.0`.
 - **25.12.2026. (ispravka teksta i učenje rečnika)** — dodat je dijalog za
   ručnu ispravku prepisa i pamćenje ispravljenih pojmova u rečnik, po uzoru na
   iOS „Dodaj u rečnik“. Odluke:
@@ -700,8 +701,9 @@ današnje ime aplikacije.)*
   `--test-ispravka` (20/20), `--test-formatiranje` (22/22), `--dozvole`,
   `--slika` sa oba hook-a (svih pet tabova i dijalog ispravke). Verzija je
   `1.2.0` (build 21), `package.json` `1.2.0`; aplikacija je instalirana u
-  `/Applications/Diktator.app` (stara u `.bak`). Release još nije objavljen —
-  čeka se proba uživo.
+  `/Applications/Diktator.app` (stara u `.bak`). Korisnik je potvrdio uživo da
+  izmena teksta (u „Poslednjem prepisu“ i Istoriji) i dodavanje pojmova u
+  rečnik rade; objavljeno u izdanju `v1.2.0`.
 - **25.12.2026. (Intel podrška, univerzalni paket, izdanje 1.2.0)** — pregledan
   je i prihvaćen PR #1 autora `a-zujkovic` („Podrška za Intel Mac (x86_64)“,
   merge `38f1f97`), pa su lokalna dva commita (formatiranje i ispravka)
@@ -735,11 +737,9 @@ današnje ime aplikacije.)*
   `c717d3e3f8e2adcfb184510a2f66afcc8a6d57965062bb905935df27145e66f8`);
   tag `v1.2.0` je na `4338102`, `main` je push-ovan. Univerzalna verzija je
   instalirana u `/Applications/Diktator.app` (stara u `.bak`).
-- Sledeći korak: probati ispravku uživo (izmena u „Poslednjem prepisu“ i u
-  Istoriji, dodavanje predloženih i ručnih pojmova, upis u `recnik.txt`),
-  probati formatiranje na živom diktatu (dug pasus i nabrajanje), probati
-  univerzalni paket na pravom Intel Macu (mikrofon, `Fn`, lepljenje), probni
-  diktat sa stvarnim Gemini API ključem (ili drugim izabranim servisom),
-  fizički probati `Fn + Space` i desni modifikator na tastaturi koja ga ima,
-  po potrebi brisanje modela koje korisnik ne želi (Tiny/Base/Small, ~713 MB)
-  i eventualni prelazak `diktator` repoa na ovu aplikaciju.
+- Sledeći korak: probati univerzalni paket na pravom Intel Macu (mikrofon,
+  `Fn`, lepljenje), probni diktat sa stvarnim Gemini API ključem (ili drugim
+  izabranim servisom), fizički probati `Fn + Space` i desni modifikator na
+  tastaturi koja ga ima, po potrebi brisanje modela koje korisnik ne želi
+  (Tiny/Base/Small, ~713 MB) i eventualni prelazak `diktator` repoa na ovu
+  aplikaciju.

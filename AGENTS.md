@@ -702,9 +702,43 @@ današnje ime aplikacije.)*
   `1.2.0` (build 21), `package.json` `1.2.0`; aplikacija je instalirana u
   `/Applications/Diktator.app` (stara u `.bak`). Release još nije objavljen —
   čeka se proba uživo.
+- **25.12.2026. (Intel podrška, univerzalni paket, izdanje 1.2.0)** — pregledan
+  je i prihvaćen PR #1 autora `a-zujkovic` („Podrška za Intel Mac (x86_64)“,
+  merge `38f1f97`), pa su lokalna dva commita (formatiranje i ispravka)
+  prebačena rebase-om iznad njega. Odluke:
+  - PR je ispravan: `Prepisivac.swift` na x86_64 isključuje `use_gpu` i
+    `flash_attn` (Metal na Intel Iris grafici daje pogrešan jezik/prazan
+    tekst), a na arm64 ostaje Metal + flash attention; skripte već imaju
+    `DIKTATOR_ARCH`. Autor je probao na Intel MacBook Pro 2020 (macOS 14.8).
+  - `pripremi-whisper.sh` sada podržava `arm64`, `x86_64` i `universal`.
+    Univerzalni build gradi whisper.cpp odvojeno po arhitekturi pa spaja
+    šest statičkih biblioteka sa `lipo`. Za x86_64 je `GGML_NATIVE=OFF` uz
+    SSE4.2/F16C/FMA/BMI2/AVX/AVX2: `-march=native` je pri cross-buildu pucao
+    („unknown target CPU 'apple-m3'“), a zajednički CMake build za obe
+    arhitekture pada na generički CPU (sporije).
+  - `build.sh` za `universal` kompajlira Swift dva puta (arm64 i x86_64) i
+    spaja izvršni fajl sa `lipo`; pre builda proverava da vendor biblioteke
+    imaju traženu arhitekturu. Podrazumevano se i dalje gradi za arhitekturu
+    Maca (`uname -m`).
+  - README, `app/README.md`, Pomoć („macOS 13+, Apple Silicon i Intel“) i
+    lažno izdanje za `--slika` (univerzalni asset) su ažurirani; `docs/*.png`
+    su ponovo nacrtani.
+  Provereno: `node --check`, `node diktator.js --help`, `npm test` (11/11),
+  `bash app/build.sh` (arm64) i `DIKTATOR_ARCH=universal bash app/build.sh`
+  (`lipo -info` daje `x86_64 arm64`), `--test-formatiranje` (22/22) i
+  `--test-ispravka` (20/20) i na arm64 i preko `arch -x86_64` (Rosetta),
+  `--dozvole`, `--slika`; x86_64 `--test-whisper` kroz Rosettu je prošao
+  (CPU putanja bez Metal-a, sporije). Paket je proveren posle raspakivanja
+  (`codesign --verify --deep --strict`, verzija 1.2.0/21, bez `__MACOSX`).
+  Objavljen je release `v1.2.0` sa univerzalnim paketom
+  `Diktator-1.2.0-macOS-universal.zip` (5.953.279 bajtova, SHA-256
+  `c717d3e3f8e2adcfb184510a2f66afcc8a6d57965062bb905935df27145e66f8`);
+  tag `v1.2.0` je na `4338102`, `main` je push-ovan. Univerzalna verzija je
+  instalirana u `/Applications/Diktator.app` (stara u `.bak`).
 - Sledeći korak: probati ispravku uživo (izmena u „Poslednjem prepisu“ i u
   Istoriji, dodavanje predloženih i ručnih pojmova, upis u `recnik.txt`),
-  probati formatiranje na živom diktatu (dug pasus i nabrajanje), probni
+  probati formatiranje na živom diktatu (dug pasus i nabrajanje), probati
+  univerzalni paket na pravom Intel Macu (mikrofon, `Fn`, lepljenje), probni
   diktat sa stvarnim Gemini API ključem (ili drugim izabranim servisom),
   fizički probati `Fn + Space` i desni modifikator na tastaturi koja ga ima,
   po potrebi brisanje modela koje korisnik ne želi (Tiny/Base/Small, ~713 MB)

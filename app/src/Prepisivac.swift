@@ -43,8 +43,15 @@ final class Prepisivac {
             oslobodiBezReda()
 
             var parametri = whisper_context_default_params()
+            #if arch(arm64)
             parametri.use_gpu = true
             parametri.flash_attn = true
+            #else
+            // Intel Mac: whisper.cpp Metal na Intel grafici daje pogrešan
+            // prepis (pogrešan jezik, prazan tekst), pa radi samo CPU + BLAS.
+            parametri.use_gpu = false
+            parametri.flash_attn = false
+            #endif
 
             guard let novi = whisper_init_from_file_with_params(putanja, parametri) else {
                 throw GreskaPrepisaa.modelNeMoeDaSeUcita

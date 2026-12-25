@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 
 VER="${WHISPER_VER:-v1.9.5}"
 SRC="${WHISPER_SRC:-/tmp/whisper-cpp-$VER}"
+ARCH="${DIKTATOR_ARCH:-$(uname -m)}"
 
 if ! command -v cmake >/dev/null 2>&1; then
   echo "Nedostaje cmake. Instaliraj ga sa: brew install cmake" >&2
@@ -26,7 +27,7 @@ cmake -S "$SRC" -B "$SRC/build" \
   -DGGML_METAL_EMBED_LIBRARY=ON \
   -DGGML_BLAS=ON \
   -DGGML_BLAS_VENDOR=Apple \
-  -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_OSX_ARCHITECTURES="$ARCH" \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
 
 cmake --build "$SRC/build" -j"$(sysctl -n hw.ncpu)"

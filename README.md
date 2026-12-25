@@ -4,7 +4,8 @@ Diktator je macOS aplikacija za diktiranje: držiš izabranu prečicu (podrazume
 `Fn`), izgovoriš rečenicu, pusti — tekst se prepiše **lokalno** (whisper.cpp) i
 zalepi u aplikaciju u kojoj pišeš. Može i kao prekidač: pritisni `Fn + Space` za
 početak, ponovo za kraj. Jezik se prepoznaje automatski, pa srpski i engleski
-mogu da se smenjuju bez podešavanja. Snimak ne napušta Mac.
+mogu da se smenjuju bez podešavanja. Snimak ne napušta Mac. Radi na Apple
+Silicon i Intel Macovima — gotov paket je univerzalni.
 
 Aplikacija ima prozor sa levom navigacijom (Pregled, Istorija, Statistika,
 Podešavanja, Pomoć), ikonu u Docku i u menu baru. Model se učitava samo tokom
@@ -65,14 +66,15 @@ lakši modeli se preuzimaju direktno iz aplikacije.
 
 ### Gotova aplikacija
 
-1. Preuzmi najnoviji `Diktator-…-macOS-arm64.zip` sa
+1. Preuzmi najnoviji `Diktator-…-macOS-universal.zip` sa
    [Releases](https://github.com/cedomirovic/diktator-mac-os/releases/latest).
 2. Otpakuj i prevuci `Diktator.app` u `/Applications`.
 3. Aplikacija nije notarizovana, pa je macOS pri prvom pokretanju blokira. Ako
    se to desi, vidi **Ako macOS blokira aplikaciju** ispod — sve ide kroz
    System Settings, bez terminala.
 
-Potreban je Apple Silicon i macOS 13 ili noviji.
+Potrebni su macOS 13 ili noviji i Apple Silicon ili Intel Mac (paket je
+univerzalni, u jednom fajlu su obe arhitekture).
 
 ### Ako macOS blokira aplikaciju
 
@@ -109,8 +111,15 @@ bash app/instaliraj.sh --prepisi  # nova verzija (stara ide u .bak)
 ```
 
 Prvo građenje traje **5–10 minuta** jer se whisper.cpp i Metal biblioteke
-kompajliraju jednokratno. Skripta napravi `Diktator.app`, potpiše ga lokalno
-(ad-hoc ako nema razvojnog sertifikata) i smesti u `/Applications`.
+kompajliraju jednokratno (univerzalni build za obe arhitekture traje duže).
+Skripta napravi `Diktator.app` za arhitekturu Maca na kome se gradi, potpiše ga
+lokalno (ad-hoc ako nema razvojnog sertifikata) i smesti u `/Applications`.
+
+Za univerzalni build (Apple Silicon + Intel) pokreni:
+
+```bash
+DIKTATOR_ARCH=universal bash app/instaliraj.sh --prepisi
+```
 
 ### Prvo pokretanje
 
@@ -169,6 +178,11 @@ oko 400 MB manje od beam search-a i malo je brže, ali na težem snimku može da
 sitno drugačiji tekst. Prvi prepis posle novog builda je sporiji jer se
 kompajliraju Metal šejderi; sledeći su nekoliko sekundi za kraću rečenicu
 (uključujući detekciju jezika).
+
+Na Intel Macovima prepis radi preko procesora (CPU + BLAS), jer whisper.cpp
+Metal na Intel grafikama daje pogrešan jezik ili prazan tekst. Apple Silicon i
+dalje koristi Metal i flash attention. Zato je na Intelu prepis sporiji nego na
+Apple Siliconu, a prvi prepis ne kompajlira Metal šejdere.
 
 **Brzi režim** (Podešavanja → Model) bira Turbo, drži ga 30 minuta i učitava ga
 odmah po pokretanju, pa prvi diktat ne čeka učitavanje. Model se ipak pušta čim
@@ -358,7 +372,8 @@ se ne nudi ponovo dok ne izađe novija.
   izdanja. Aplikacija otvara samo HTTPS adrese sa GitHub-a. Ne šalju se tekst,
   snimak ni podaci o računaru.
 - Preuzimaj aplikaciju samo sa zvanične GitHub stranice izdanja. Paket nije
-  notarizovan, pa macOS pri prvom pokretanju traži potvrdu (desni klik → Open).
+  notarizovan, pa macOS pri prvom pokretanju traži potvrdu kroz System Settings →
+  Privacy & Security → **Open Anyway** (vidi **Instalacija** gore).
 
 ## Razvoj
 
@@ -374,12 +389,19 @@ diktator.js, lib/, test/ stariji CLI (Node, bez paketa)
 ```
 
 ```bash
-bash app/build.sh
+bash app/build.sh                              # za arhitekturu ovog Maca
+DIKTATOR_ARCH=universal bash app/build.sh      # univerzalno (arm64 + x86_64)
 open app/build/Diktator.app
 ```
 
-Whisper je **statički** ugrađen (Metal + BLAS), pa aplikacija ne zavisi od
-Homebrew-a na ciljnom Macu. Skrivene razvojne opcije: `--slika` (nacrta tabove
+`DIKTATOR_ARCH` može biti `arm64`, `x86_64` ili `universal`; whisper.cpp
+biblioteke se za univerzalni build grade odvojeno po arhitekturi i spajaju sa
+`lipo`. Na x86_64 se koriste AVX2/FMA/F16C/BMI2 instrukcije (bez
+`-march=native`), da paket radi na svim Intel Macovima koji podržavaju macOS 13.
+
+Whisper je **statički** ugrađen (Metal + BLAS na Apple Siliconu; CPU + BLAS na
+Intelu), pa aplikacija ne zavisi od Homebrew-a na ciljnom Macu. Skrivene razvojne
+opcije: `--slika` (nacrta tabove
 u PNG), `--test-whisper` (prepiše `/tmp/sr.wav` kroz isti kod), `--dozvole`
 (ispiše stvarne macOS dozvole), `--test-formatiranje`, `--test-ispravka`
 (provere formatiranja i predloga za rečnik) i `--prijava` (uključi pokretanje

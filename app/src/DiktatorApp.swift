@@ -235,8 +235,8 @@ struct DiktatorMain {
                 html_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/tag/v1.3.0")!,
                 assets: [
                     Izdanje.Fajl(
-                        name: "Diktator-1.3.0-macOS-arm64.zip",
-                        browser_download_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/download/v1.3.0/Diktator-1.3.0-macOS-arm64.zip")!
+                        name: "Diktator-1.3.0-macOS-universal.zip",
+                        browser_download_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/download/v1.3.0/Diktator-1.3.0-macOS-universal.zip")!
                     )
                 ]
             )

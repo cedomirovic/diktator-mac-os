@@ -324,7 +324,7 @@ struct PogledPomoc: View {
                     red("Formatiranje", "lokalno — pasusi i nabrajanje u novim redovima")
                     red("Memorija", "~0,2–1,9 GB dok je model učitan; vreme oslobađanja biraš u Podešavanjima")
                     red("Najduži snimak", "5 minuta")
-                    red("Sistemski zahtev", "macOS 13+, Apple Silicon")
+                    red("Sistemski zahtev", "macOS 13+, Apple Silicon i Intel")
                 }
             }
             .background(

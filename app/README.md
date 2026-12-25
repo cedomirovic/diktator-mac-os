@@ -28,7 +28,7 @@ izdanja i opciono doterivanje teksta, koje sam uključuješ.
 ## Zahtevi
 
 - macOS 13 (Ventura) ili noviji
-- Apple Silicon (arm64)
+- Apple Silicon ili Intel Mac (univerzalni paket)
 - ~1,5 GB slobodnog prostora (aplikacija + model)
 - 8 GB RAM radi; 16 GB je udobnije
 
@@ -36,14 +36,14 @@ izdanja i opciono doterivanje teksta, koje sam uključuješ.
 
 ### Gotova aplikacija
 
-1. Preuzmi `Diktator-0.5.0-macOS-arm64.zip` sa
+1. Preuzmi najnoviji `Diktator-…-macOS-universal.zip` sa
    [Releases](https://github.com/cedomirovic/diktator-mac-os/releases/latest).
 2. Otpakuj i prevuci `Diktator.app` u `/Applications`.
-3. Prvi put: desni klik na aplikaciju → **Open** → **Open** ponovo. Aplikacija
-   nije notarizovana, pa je macOS inače blokira. Alternativa:
-   `xattr -dr com.apple.quarantine /Applications/Diktator.app`.
+3. Prvi put, ako macOS blokira nenotarizovanu aplikaciju: **System Settings** →
+   **Privacy & Security** → **Open Anyway**, pa ponovo pokreni aplikaciju.
+   Alternativa: `xattr -dr com.apple.quarantine /Applications/Diktator.app`.
 
-Potreban je Apple Silicon i macOS 13 ili noviji.
+Potrebni su macOS 13 ili noviji i Apple Silicon ili Intel Mac.
 
 ### Iz izvornog koda
 
@@ -58,8 +58,13 @@ bash app/instaliraj.sh --prepisi  # nova verzija (stara ide u .bak)
 ```
 
 Prvo građenje traje **5–10 minuta** jer se whisper.cpp i Metal biblioteke
-kompajliraju jednokratno. Skripta napravi `Diktator.app`, potpiše ga lokalno
-(ad-hoc ako nema razvojnog sertifikata) i smesti u `/Applications`.
+kompajliraju jednokratno. Skripta napravi `Diktator.app` za arhitekturu Maca na
+kome se gradi, potpiše ga lokalno (ad-hoc ako nema razvojnog sertifikata) i
+smesti u `/Applications`. Univerzalni build (Apple Silicon + Intel):
+
+```bash
+DIKTATOR_ARCH=universal bash app/instaliraj.sh --prepisi
+```
 
 ## Prvo pokretanje
 
@@ -71,8 +76,9 @@ kompajliraju jednokratno. Skripta napravi `Diktator.app`, potpiše ga lokalno
    - **Pristupačnost** — da pošalje `Cmd+V` posle prepisa.
 3. Ako model nije tu, klikni **Preuzmi model (1 GB)**.
 
-Prvi prepis posle novog builda ume da bude sporiji (kompajliraju se Metal
-šejderi); svaki sledeći je brži.
+Na Apple Siliconu prvi prepis posle novog builda ume da bude sporiji
+(kompajliraju se Metal šejderi), svaki sledeći je brži. Na Intel Macovima prepis
+radi preko procesora (CPU + BLAS), pa je sporiji.
 
 ## Korišćenje
 
@@ -113,12 +119,14 @@ app/
   vendor/         whisper.cpp biblioteke (ne ide u git)
 ```
 
-Whisper je **statički** ugrađen (Metal + BLAS), pa aplikacija ne zavisi od
-Homebrew-a na ciljnom Macu. Model se preuzima sa Hugging Face-a u
+Whisper je **statički** ugrađen (Metal + BLAS na Apple Siliconu; CPU + BLAS na
+Intelu), pa aplikacija ne zavisi od Homebrew-a na ciljnom Macu. Model se
+preuzima sa Hugging Face-a u
 `~/Library/Application Support/Diktator/models/`.
 
 ```bash
-bash app/build.sh
+bash app/build.sh                              # za arhitekturu ovog Maca
+DIKTATOR_ARCH=universal bash app/build.sh      # univerzalno (arm64 + x86_64)
 open app/build/Diktator.app
 ```
 

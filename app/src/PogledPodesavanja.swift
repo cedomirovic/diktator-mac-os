@@ -90,6 +90,14 @@ struct PogledPodesavanja: View {
             }
 
             RedPodesavanja(
+                ikona: "text.alignleft",
+                naslov: "Formatiranje teksta",
+                opis: "Dugačak diktat deli u pasuse, a nabrajanje (prvo, drugo, treće…) stavlja u nove redove. Radi lokalno."
+            ) {
+                Prekidac(ukljuceno: $app.podesavanja.formatiranje)
+            }
+
+            RedPodesavanja(
                 ikona: "speaker.wave.2",
                 naslov: "Zvučni signal",
                 opis: "Kratak zvuk kada snimanje počne i završi se."

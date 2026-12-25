@@ -33,7 +33,8 @@ struct Doterivac {
         kljuc: String,
         model: String,
         adresa: String,
-        jezik: String = "sr"
+        jezik: String = "sr",
+        formatiraj: Bool = false
     ) async throws -> String {
         let ociscenKljuc = kljuc.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !provajder.traziKljuc || !ociscenKljuc.isEmpty else {
@@ -66,7 +67,7 @@ struct Doterivac {
             url = try proveriAdresu(adresa)
         }
 
-        let uputstvo = uputstvo(jezik: jezik)
+        let uputstvo = uputstvo(jezik: jezik, formatiraj: formatiraj)
         var zahtev = URLRequest(url: url)
         zahtev.httpMethod = "POST"
         zahtev.timeoutInterval = 60
@@ -245,22 +246,41 @@ struct Doterivac {
         }
     }
 
-    private static func uputstvo(jezik: String) -> String {
+    private static func uputstvo(jezik: String, formatiraj: Bool) -> String {
         if jezik == "en" {
-            return """
+            var uputstvo = """
             You are an English proofreader. Fix only punctuation, capitalization, \
             and obvious speech-recognition errors. Do not change the meaning, add \
             sentences, or translate. Return only the corrected text, without \
             explanations or quotation marks. Preserve these names and terms: \
             Nemanja Čedomirović, Tamara Pandža, Diktator, Beograd.
             """
+            if formatiraj {
+                uputstvo += """
+                 If the text is long, split it into shorter paragraphs of two to \
+                three sentences for easier reading. If the text lists items \
+                (first, second, third…), put each item on its own line. Do not \
+                add lists that were not dictated. Preserve line breaks only where \
+                they improve readability.
+                """
+            }
+            return uputstvo
         }
-        return """
+        var uputstvo = """
         Ti si lektor za srpski jezik. Ispravi samo interpunkciju, velika slova i \
         očigledne greške u prepoznavanju govora. Ne menjaj smisao, ne dodaj nove \
         rečenice i ne prevodi. Vrati isključivo ispravljen tekst, bez objašnjenja \
         i bez navodnika. Imena i pojmovi koje treba poštovati: Nemanja Čedomirović, \
         Tamara Pandža, Diktator, Beograd.
         """
+        if formatiraj {
+            uputstvo += """
+             Ako je tekst dugačak, razlomi ga u kraće pasuse od dve do tri \
+            rečenice radi lakšeg čitanja. Ako tekst nabraja stavke (prvo, drugo, \
+            treće…), stavi svaku stavku u novi red. Ne dodaj nabrajanja koja nisu \
+            izgovorena i ne menjaj reči.
+            """
+        }
+        return uputstvo
     }
 }

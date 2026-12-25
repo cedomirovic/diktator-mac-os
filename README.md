@@ -28,6 +28,9 @@ lakši modeli se preuzimaju direktno iz aplikacije.
   Diktatora.
 - **Automatsko lepljenje** — pošalje `Cmd+V` u aplikaciju u kojoj si bio; ako
   dozvola nije data, tekst čeka u klipbordu.
+- **Formatiranje teksta** — dugačak diktat deli u čitljive pasuse od dve do tri
+  rečenice, a izgovoreno nabrajanje („prvo, drugo, treće…“) stavlja u nove
+  redove. Radi lokalno, ne menja reči i može da se isključi u Podešavanjima.
 - **Srpski i engleski** — jezik se prepoznaje automatski; srpski izlaz ide u
   latinicu.
 - **Rečnik** — imena i pojmovi koje model pogrešno piše.
@@ -193,6 +196,23 @@ Provereno na snimku od 11,6 s (Turbo): bez rečnika model napiše „Swift UII�
 „Visper CPP“ i „Tamara Pandva“; sa rečnikom „SwiftUI“, „whisper.cpp“ i
 „Tamara Pandža“. Isti snimak sa 100 najčešćih srpskih reči u promptu daje iste
 greške i izgubi velika slova — zato najčešće reči nisu korisna baza.
+
+## Formatiranje teksta
+
+Formatiranje je uključeno po defaultu i radi lokalno, bez mreže:
+
+- **Dugačak pasus** — deli se u pasuse od po dve do tri rečenice (najviše oko
+  45 reči), na kraju rečenice i po mogućstvu pre reči kao što su „Međutim“,
+  „Zato“, „Na primer“ i „Na kraju“.
+- **Nabrajanje** — kada izgovoriš stavke („prvo…“, „drugo…“, „treće…“),
+  svaka stavka ide u novi red. Isto važi i za engleski („First…“, „Second…“).
+  Ako doterivanje vrati listu sa crticama ili brojevima, ona se čuva.
+- **Bez menjanja teksta** — reči ostaju iste; ne dodaju se liste ni rečenice
+  koje nisu izgovorene.
+- **Isključivanje** — Podešavanja → Formatiranje teksta.
+
+Kada je uključeno doterivanje teksta, servis dobija i uputstvo da dugačak
+tekst razlomi u čitljive pasuse i sačuva nabrajanje.
 
 ## Doterivanje teksta (opciono)
 

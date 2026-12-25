@@ -634,7 +634,37 @@ današnje ime aplikacije.)*
   paket proveren posle raspakivanja (`codesign --verify --deep --strict`,
   verzija 1.0.3/19, bez `__MACOSX`), a `--test-obavestenje` protiv novog
   izdanja čita 3 stavke. Tag `v1.0.3` je na `c9f7848`.
-- Sledeći korak: probni diktat sa stvarnim Gemini API ključem (ili drugim
+- **25.12.2026. (formatiranje teksta)** — dodat je lokalno formatiranje dugog
+  diktata u pasuse i redove. Odluke:
+  - novi `Formatiranje.swift`: `Formatiranje.uredi` deli dugačak pasus u
+    pasuse od po 2–3 rečenice (najviše ~45 reči), uz prelom pre reči kao što
+    su „Međutim“, „Zato“, „Na primer“ i „Na kraju“; kratak tekst (do 3
+    rečenice i ~30 reči) se ne dira;
+  - nabrajanje se prepoznaje po oznakama „prvo, drugo, treće…“, „kao prvo…“,
+    engleskim „first, second, third…“ i pretvara u po jednu stavku u novom
+    redu; radi i za nabrajanje u jednom dahu posle dvotačke ili zapete, uz
+    uslov da postoji pravi uvod (dvotačka, kraj rečenice ili početak teksta),
+    da običan spisak reči „prvo, drugo, treće mesto“ ne bi bio pogrešno
+    prelomljen; postojeće crtice/brojevi iz doterivanja se čuvaju;
+  - `Tekst.ocisti` i dalje spaja whisper segmente u jedan red; formatiranje
+    ide posle njega i ponovo posle uspešnog doterivanja (da se sačuva i ono
+    što LLM sam razlomi); `Doterivac` dobija `formatiraj` i uputstvo servisu
+    da dugačak tekst razlomi u pasuse i sačuva nabrajanje;
+  - `Podesavanja.formatiranje` je uključeno po defaultu; i stara podešavanja
+    bez tog polja se dekodiraju kao `true`, da bi formatiranje radilo odmah;
+    prekidač „Formatiranje teksta“ je u Podešavanjima → Ponašanje aplikacije;
+  - dodat je `--test-formatiranje` (22 provere: kratak tekst, skraćenice,
+    pasusi, prelazak, nabrajanja na srpskom i engleskom, idempotentnost,
+    stara podešavanja i dr.);
+  - README, Pomoć i broj pitanja su ažurirani, a `docs/*.png` su ponovo
+    nacrtani kroz `--slika` (lažno izdanje je sada `1.2.0`).
+  Provereno: `node --check diktator.js lib/*.js`, `node diktator.js --help`,
+  `npm test` (11/11), `bash app/build.sh`, `--test-formatiranje` (22/22),
+  `--dozvole`. Verzija je `1.1.0` (build 20), `package.json` `1.1.0`;
+  aplikacija je instalirana u `/Applications/Diktator.app` (stara u `.bak`).
+  Release još nije objavljen — čeka se proba uživo.
+- Sledeći korak: probati formatiranje na živom diktatu (dug pasus i
+  nabrajanje), probni diktat sa stvarnim Gemini API ključem (ili drugim
   izabranim servisom), fizički probati `Fn + Space` i desni modifikator na
   tastaturi koja ga ima, po potrebi brisanje modela koje korisnik ne želi
   (Tiny/Base/Small, ~713 MB) i eventualni prelazak `diktator` repoa na ovu

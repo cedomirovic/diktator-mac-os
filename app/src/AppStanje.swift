@@ -697,6 +697,7 @@ final class AppStanje: NSObject, ObservableObject {
         let prompt = Recnik.kaoPrompt(recnik)
         let rezim = RezimPrepisa.iz(podesavanja.rezimPrepisa)
         let doteruj = podesavanja.doterivanje
+        let formatiraj = podesavanja.formatiranje
         let provajder = provajderDoterivanja
         let kljuc = kljucDoterivanja.trimmingCharacters(in: .whitespacesAndNewlines)
         let model = modelDoterivanja
@@ -720,7 +721,8 @@ final class AppStanje: NSObject, ObservableObject {
                     rezim: rezim
                 )
                 let jezikTeksta = self.prepisivac.jezikZadnjegPrepisa()
-                let sredjeno = Tekst.sredi(sirovo)
+                let procisceno = Tekst.sredi(sirovo)
+                let sredjeno = formatiraj ? Formatiranje.uredi(procisceno) : procisceno
 
                 // Whisper je završio posao — model može da se oslobodi po
                 // izabranom vremenu, čak i dok doterivanje još čeka mrežu.
@@ -744,11 +746,13 @@ final class AppStanje: NSObject, ObservableObject {
                                 kljuc: kljuc,
                                 model: model,
                                 adresa: adresa,
-                                jezik: jezikTeksta
+                                jezik: jezikTeksta,
+                                formatiraj: formatiraj
                             )
+                            let oblikovan = formatiraj ? Formatiranje.uredi(doteran) : doteran
                             DispatchQueue.main.async {
                                 self.dovrsi(
-                                    doteran,
+                                    oblikovan,
                                     trajanje: trajanje,
                                     jezik: jezikTeksta,
                                     napomena: nil

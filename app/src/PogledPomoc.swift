@@ -25,6 +25,10 @@ struct PogledPomoc: View {
                 "Pričaj bliže mikrofonu i malo razgovetnije. Dodaj imena, firme i stručne pojmove u Rečnik — whisper ih tada bolje pogađa. U rečnik idu imena i pojmovi, ne obične reči, i staje 600 znakova, pa najvažnije stavi na početak."
             ),
             (
+                "Da li dugačak diktat dobija pasuse?",
+                "Da. Formatiranje teksta je uključeno po defaultu: dugačak diktat se deli u pasuse od dve do tri rečenice, a izgovoreno nabrajanje (prvo, drugo, treće…) stavlja se u nove redove. Radi lokalno i ne menja reči; možeš ga isključiti u Podešavanjima → Formatiranje teksta."
+            ),
+            (
                 "Šta ako se tekst ne zalepi sam?",
                 "Dozvoli „Pristupačnost“ u Podešavanjima → Dozvole. Diktator tada šalje Cmd+V u aplikaciju u kojoj pišeš. Bez te dozvole tekst i dalje završi u klipbordu, pa ga zalepi ručno."
             ),
@@ -304,10 +308,16 @@ struct PogledPomoc: View {
                     red("Drugi OpenAI-kompatibilni", "Adresa koja se završava sa /chat/completions i tačan naziv modela.")
                 }
 
+                grupa("Formatiranje teksta", ikona: "text.alignleft") {
+                    tekst("Dugačak diktat se automatski deli u pasuse od dve do tri rečenice, a izgovoreno nabrajanje („prvo, drugo, treće…“) stavlja se u nove redove. Formatiranje radi lokalno, bez mreže, i ne menja reči.")
+                    tekst("Ako je uključeno doterivanje, servis dobija i uputstvo da razlomi dugačak tekst u pasuse. Formatiranje možeš isključiti u Podešavanjima → Formatiranje teksta.")
+                }
+
                 grupa("Tehnički podaci", ikona: "cpu") {
                     red("Motor", "whisper.cpp (statički ugrađen)")
                     red("Model", "Tiny, Base, Small, Turbo ili Large v3 — po izboru")
                     red("Jezik", "srpski i engleski, automatski; srpski latinica")
+                    red("Formatiranje", "lokalno — pasusi i nabrajanje u novim redovima")
                     red("Memorija", "~0,2–1,9 GB dok je model učitan; vreme oslobađanja biraš u Podešavanjima")
                     red("Najduži snimak", "5 minuta")
                     red("Sistemski zahtev", "macOS 13+, Apple Silicon")

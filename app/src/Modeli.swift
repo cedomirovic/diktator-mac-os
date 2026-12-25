@@ -266,6 +266,8 @@ struct Podesavanja: Codable, Equatable {
     var automatskoLepljenje = true
     var zvuk = true
     var doterivanje = false
+    /// Lokalno formatiranje dugackog teksta u pasuse i redove za nabrajanje.
+    var formatiranje = true
     var cuvajIstoriju = true
     /// Dnevna provera novih izdanja na GitHub-u (samo čitanje javnog spiska).
     var proveravajAzuriranja = true
@@ -290,6 +292,7 @@ struct Podesavanja: Codable, Equatable {
         case automatskoLepljenje
         case zvuk
         case doterivanje
+        case formatiranje
         case cuvajIstoriju
         case proveravajAzuriranja
         case model
@@ -322,6 +325,7 @@ struct Podesavanja: Codable, Equatable {
         automatskoLepljenje = try kontejner.decodeIfPresent(Bool.self, forKey: .automatskoLepljenje) ?? true
         zvuk = try kontejner.decodeIfPresent(Bool.self, forKey: .zvuk) ?? true
         doterivanje = try kontejner.decodeIfPresent(Bool.self, forKey: .doterivanje) ?? false
+        formatiranje = try kontejner.decodeIfPresent(Bool.self, forKey: .formatiranje) ?? true
         cuvajIstoriju = try kontejner.decodeIfPresent(Bool.self, forKey: .cuvajIstoriju) ?? true
         proveravajAzuriranja = try kontejner.decodeIfPresent(Bool.self, forKey: .proveravajAzuriranja) ?? true
         model = try kontejner.decodeIfPresent(String.self, forKey: .model)

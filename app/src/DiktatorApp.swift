@@ -39,6 +39,13 @@ struct DiktatorMain {
             exit(0)
         }
 
+        // Razvojna pomoć: proveri lokalno formatiranje teksta bez prozora.
+        if CommandLine.arguments.contains("--test-formatiranje") {
+            app.setActivationPolicy(.prohibited)
+            let uspeh = Formatiranje.samoprovera()
+            exit(uspeh ? 0 : 1)
+        }
+
         // Razvojna pomoć: proveri GitHub i ispiši „šta je novo“ bez prozora.
         if CommandLine.arguments.contains("--test-obavestenje") {
             app.setActivationPolicy(.accessory)
@@ -209,20 +216,20 @@ struct DiktatorMain {
         // Razvojna provera: nacrtaj traku i karticu ažuriranja bez mreže.
         if ProcessInfo.processInfo.environment["DIKTATOR_SLIKA_AZURIRANJE"] != nil {
             stanje.azuriranje = Izdanje(
-                tag_name: "v1.1.0",
-                name: "Diktator 1.1.0",
+                tag_name: "v1.2.0",
+                name: "Diktator 1.2.0",
                 body: """
-                ## Novi izgled
+                ## Formatiranje teksta
 
-                - Leva navigacija i bele kartice na svim stranama.
-                - Statistika sa izborom perioda od 7, 14 ili 30 dana.
-                - Traka o novom izdanju je sada na dnu prozora.
+                - Dugačak diktat se deli u pasuse od dve do tri rečenice.
+                - Izgovoreno nabrajanje (prvo, drugo, treće…) ide u nove redove.
+                - Formatiranje radi lokalno i može da se isključi u Podešavanjima.
                 """,
-                html_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/tag/v1.1.0")!,
+                html_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/tag/v1.2.0")!,
                 assets: [
                     Izdanje.Fajl(
-                        name: "Diktator-1.1.0-macOS-arm64.zip",
-                        browser_download_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/download/v1.1.0/Diktator-1.1.0-macOS-arm64.zip")!
+                        name: "Diktator-1.2.0-macOS-arm64.zip",
+                        browser_download_url: URL(string: "https://github.com/cedomirovic/diktator-mac-os/releases/download/v1.2.0/Diktator-1.2.0-macOS-arm64.zip")!
                     )
                 ]
             )
